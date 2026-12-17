@@ -23,6 +23,24 @@ def main() -> None:
     assert ENTRY.splitlines()[0].startswith("Formula: ")
     assert ENTRY.splitlines()[1].startswith("Example: ")
 
+    # The example must actually instantiate every slot in the formula,
+    # so the entry cannot drift into a template its own example ignores.
+    formula, example = ENTRY.splitlines()
+    for slot in ("[Name]", "[specific leak + cost]", "[Company]"):
+        assert slot in formula, f"formula missing slot {slot}"
+    assert example.startswith("Example: Maya, I mapped "), "example must name a person"
+    assert "%" in example and "$" in example, "example must quantify leak and cost"
+    assert " at Acme;" in example, "example must name the company"
+    assert formula.endswith("want the 1-page fix?")
+    assert example.endswith("want the 1-page fix?"), "example must reuse the closing ask"
+
+    # Cold-email subject lines die on spam triggers; keep them out.
+    spam_words = ("free!!!", "guaranteed", "act now", "limited time", "winner", "$$$")
+    lowered = ENTRY.lower()
+    for word in spam_words:
+        assert word not in lowered, f"spam trigger present: {word}"
+    assert "!" not in ENTRY, "exclamation marks hurt deliverability here"
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(ENTRY, encoding="utf-8")
 
